@@ -1,0 +1,19 @@
+{
+ "rank_ic": 0.0193,
+ "development_2022_2024": {
+  "sharpe_net": -0.01,
+  "sharpe_before_costs": 0.76,
+  "sharpe_ci95": [
+   -1.07,
+   1.14
+  ]
+ },
+ "holdout": {
+  "sharpe_net": 0.08,
+  "sharpe_before_costs": 0.96,
+  "sharpe_ci95": [
+   -1.14,
+   1.38
+  ]
+ }
+}
