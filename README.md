@@ -50,6 +50,24 @@ to November 2026: about one million bars, each file verified against its publish
 
 All 24 trials, with their rationale, are in [results/RESULTS.md](results/RESULTS.md).
 
+## Second study: chart setups, and a live paper test
+
+The [playbook](playbook/README.md) puts popular discretionary setups through the same discipline on BTC and ETH: ranges,
+liquidity sweeps (PO3), golden pocket, breakouts, trendline breaks and liquidation hot spots. Rules and pass marks were
+fixed before each run, results are compared with random entries that share the same stop and targets, and 2017–2020 and
+2025–2026 serve as separate exams.
+
+- **One setup passed every exam:** a 20-day breakout, long and short, with a trailing stop (+0.31, +1.01 and +0.30 R per
+  trade after costs). Its 2025–2026 interval, −0.23 to +0.93, still includes zero.
+- **PO3 is positive on 4-hour charts but unproven.** On 5 and 15 minutes fees consume the pattern.
+- **Breakouts and trendline breaks paid when volatility was normal or low**, and lost when it was already high.
+- **Estimated liquidation hot spots predicted nothing.** Real ones are now being recorded to test later.
+
+![Paper-trading panel](docs/panel.png)
+
+A watcher runs the surviving rules on live public prices with fictitious money. It places no orders. It started on
+30 December 2026, so there is no track record yet.
+
 ## Run it
 
 ```bash
@@ -88,3 +106,5 @@ holdout.
 - **Execution is simple:** a flat cost per trade, with no order book, market impact or latency.
 
 This is research code, not investment advice.
+
+Built with Claude Code, which wrote much of the code under the author's direction.
