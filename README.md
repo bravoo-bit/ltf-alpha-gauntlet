@@ -1,27 +1,35 @@
 # LTF Alpha Gauntlet
 
-An LLM proposes intraday trading signals. An independent harness tries to kill them.
+I trade, and I know how easily a good-looking backtest can fool me. I built this project to find out which of my ideas
+hold up once costs, luck and unseen data are taken into account.
 
-Language models can generate plausible trading ideas faster than anyone can check them, which makes it easier than
-ever to find a backtest that looks great by luck. This project puts the effort on the other side: a research process
-in which the model can be as creative as it likes, but cannot see the future, hide its failures or grade its own work.
+It has two parts. In the first, I let a language model propose intraday signals and designed the process to reject any
+that could be explained by chance. In the second, I put the setups from my own trading experience through the same
+discipline, and I now follow the survivors live with fictitious money.
 
-**Result of the first study: 24 ideas tested, none accepted.** The best one had a Sharpe ratio of 1.75 after costs over
-2021–2024. The harness rejected it as too likely to be luck. On data nobody had looked at (2025–2026) it made 0.37.
+I developed it with the help of AI (Claude Code). The questions, the trading setups and the direction of the research are
+mine.
 
-![Net Sharpe ratio in development and on the holdout](results/decay.png)
+## What I found
 
-<sub>* The gradient boosting model needs a year of history first, so its development period is 2022–2024.</sub>
+| Study | Ideas tested | Result |
+|---|---|---|
+| Signals proposed by AI | 24 | None accepted. The best fell from a Sharpe of 1.75 to 0.37 on unseen data |
+| Setups from my trading experience | Ranges, PO3, breakouts, trendlines, liquidation zones | One passed every exam, and is now being tested live |
 
-## How it works
+## Study 1: can an AI find an intraday edge?
 
-1. **The researcher** (Claude, or you) submits a signal and the reason it should work. The signal is written in a
-   [small expression language](gauntlet/dsl.py), not Python. Every operator only looks backwards, so look-ahead bias
-   cannot be written down.
+A language model can suggest plausible trading ideas faster than anyone can check them. I therefore put the effort into
+the checking. The model can be as creative as it likes, but it cannot see the future, hide its failures or grade its own
+work.
+
+1. **The idea.** The model submits a signal and the reason it should work, written in a
+   [small expression language](gauntlet/dsl.py). Every operator only looks backwards, so look-ahead bias cannot be
+   written down.
 2. **The backtest** trades at the next bar's open and charges 6 bps on every unit of turnover, plus actual funding.
 3. **The ledger** records every trial, good or bad, in a [hash-chained log](results/ledger.jsonl). Removing a failed
    trial breaks the chain.
-4. **The gates** decide. A signal must pass all four:
+4. **The gates.** A signal must pass all four:
    - a [deflated Sharpe ratio](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2460551) of at least 0.95, which
      accounts for the number of trials
    - a profit in 3 of 4 years
@@ -32,7 +40,11 @@ in which the model can be as creative as it likes, but cannot see the future, hi
 The data is 15-minute bars for BTC, ETH, SOL, BNB and XRP perpetual futures from Binance's public archive, January 2021
 to November 2026: about one million bars, each file verified against its published checksum.
 
-## What the study found
+![Net Sharpe ratio in development and on the holdout](results/decay.png)
+
+<sub>* The gradient boosting model needs a year of history first, so its development period is 2022–2024.</sub>
+
+What I take from it:
 
 - **Costs decide everything at this horizon.** Fading 15-minute moves loses money before costs and has a net Sharpe of
   −35 after them. Reversal after volume spikes does earn something before costs (0.65), but only 1.4 bps per unit
@@ -50,22 +62,24 @@ to November 2026: about one million bars, each file verified against its publish
 
 All 24 trials, with their rationale, are in [results/RESULTS.md](results/RESULTS.md).
 
-## Second study: chart setups, and a live paper test
+## Study 2: setups from my own trading
 
-The [playbook](playbook/README.md) puts popular discretionary setups through the same discipline on BTC and ETH: ranges,
-liquidity sweeps (PO3), golden pocket, breakouts, trendline breaks and liquidation hot spots. Rules and pass marks were
-fixed before each run, results are compared with random entries that share the same stop and targets, and 2017–2020 and
-2025–2026 serve as separate exams.
+I trade ranges, breakouts and liquidity moves, always with a defined stop. In the [playbook](playbook/README.md) I turned
+those setups into exact rules for BTC and ETH and asked whether they beat random entries with the same stop and targets.
+I kept 2017–2020 and 2025–2026 apart as separate exams.
 
-- **One setup passed every exam:** a 20-day breakout, long and short, with a trailing stop (+0.31, +1.01 and +0.30 R per
-  trade after costs). Its 2025–2026 interval, −0.23 to +0.93, still includes zero.
-- **PO3 is positive on 4-hour charts but unproven.** On 5 and 15 minutes fees consume the pattern.
-- **Breakouts and trendline breaks paid when volatility was normal or low**, and lost when it was already high.
-- **Estimated liquidation hot spots predicted nothing.** Real ones are now being recorded to test later.
+- **The 20-day breakout passed every exam.** Long and short, with a trailing stop, it made +0.31, +1.01 and +0.30 R per
+  trade after costs in the three periods. The 2025–2026 interval, −0.23 to +0.93, still includes zero, so I do not
+  consider it proven.
+- **PO3 (range, manipulation, distribution) is promising on 4-hour charts.** It made money in both periods tested, but
+  not clearly more than chance. On 5 and 15 minutes the pattern exists and fees consume it.
+- **Volatility says when, not which way.** Breakouts and trendline breaks paid when volatility was normal or low, and
+  lost when it was already high.
+- **Estimated liquidation zones predicted nothing.** I now record real ones every hour, to test them properly later.
 
 ![Paper-trading panel](docs/panel.png)
 
-A watcher runs the surviving rules on live public prices with fictitious money. It places no orders. It started on
+The live test runs these rules on public prices with a fictitious account and places no orders. It started on
 30 December 2026, so there is no track record yet.
 
 ## Run it
@@ -73,7 +87,7 @@ A watcher runs the surviving rules on live public prices with fictitious money. 
 ```bash
 pip install -e ".[agent,dev]"
 python -m gauntlet data          # about 80 MB, one minute
-python -m gauntlet standings     # recompute the published study
+python -m gauntlet standings     # recompute the first study
 pytest
 ```
 
@@ -89,22 +103,21 @@ python -m gauntlet open-holdout  # once
 ```
 
 The agent uses Claude Opus 5.6 through the Messages API, with one tool: `evaluate_signal`. It has no way to reach the
-holdout.
+holdout. The commands for the second study are in the [playbook](playbook/README.md).
 
 ## Limitations
 
 - **The model may remember the holdout.** Claude's training data covers part of 2025–2026, so the holdout is unseen by
-  the process but not strictly by the model. Only live paper trading from today would settle that.
+  the process but not strictly by the model. Only live testing would settle that.
 - **The published session ran inside Claude Code**, with Claude Opus 5.6 calling the `eval` command. The standalone
   `agent` command is tested against a local fake of the API, not yet in a full live session.
-- **One rule changed during the study.** After trial 8, the deflated Sharpe ratio was switched to measure the spread
+- **One rule changed during the first study.** After trial 8, the deflated Sharpe ratio was switched to measure the spread
   between trials before costs, because one cost-ruined signal had made the hurdle unreachable. The thresholds did not
   change, and the amendment is in the ledger.
 - **The random control was rebuilt once.** Its first version contained formulas that were always long, so it was
   measuring buy-and-hold instead of luck. It plays no part in accepting or rejecting signals.
 - **The coins were chosen with hindsight.** They are large today, which flatters trend signals in 2021.
+- **I tested many variants of my setups**, so some of the good results may be luck. That is why the live test matters.
 - **Execution is simple:** a flat cost per trade, with no order book, market impact or latency.
 
-This is research code, not investment advice.
-
-Built with Claude Code, which wrote much of the code under the author's direction.
+This is research, not investment advice.

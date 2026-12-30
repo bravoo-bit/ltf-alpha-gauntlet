@@ -1,7 +1,11 @@
-# Playbook: do ranges, sweeps and breakouts work on BTC and ETH?
+# Playbook: do my trading setups hold up on BTC and ETH?
 
-Thirteen setups with a stop and targets, fixed in advance and compared with random entries that use the same direction,
-stop and targets. Separate from the main study: nothing here touches its ledger.
+These are setups I know from trading: ranges, sweeps, PO3, breakouts, trendline breaks and liquidation zones. A chart can
+make any of them look convincing, so I wrote each one as an exact rule and compared it with random entries that use the
+same direction, stop and targets.
+
+I started with thirteen variants and a pass mark set in advance. This study is separate from the first one and does not
+touch its ledger. R is the amount risked down to the initial stop.
 
 | Mean R per trade | 2021-2024 (design) | 2017-2020 (exam 1) | 2025-2026 (exam 2) |
 |---|---|---|---|
@@ -16,10 +20,11 @@ middle of the 20-day range, then trail it at the 10-day low (or high). No profit
 Caveats: the exam 2 confidence interval is -0.23 to +0.93 R and includes zero. Two trades still open on 30 November 2026
 supply 6.6 of its 15.4 R. The 2017-2020 data is spot, without funding.
 
-## PO3, as drawn
+## PO3
 
-`po3.py` codes the full model: range, manipulation clearly outside it, reclaim, retest of the edge, targets at the
-opposite edge and one range height beyond. It finds the ARBUSDT example of 10 February 2025 that it was modelled on.
+My first version was only a quick sweep back to mid-range, which is not PO3. `po3.py` codes the full model: range,
+manipulation clearly outside it, reclaim, retest of the edge, targets at the opposite edge and one range height beyond.
+It finds the ARBUSDT example of 10 February 2025 that I used as a model.
 Mean R after costs, half off at the first target:
 
 | Entry | 2021-2024 | 2017-2020 | Trades |
@@ -78,4 +83,4 @@ or active accounts, stored as totals per price, and OKX liquidations. No signal 
 touched first 55.1% of the time, against 54.3% expected from distance alone. Fading a large cleared cluster, one position
 at a time, made nothing before costs over 4 or 24 hours (-0.5 and -2.7 bps) and +7 bps over 72 hours, below the 12 bps of
 cost. PO3 trades did no better when the manipulation cleared more of them. This rejects the estimate, not real liquidation
-levels, which have no free history that we found.
+levels, which have no free history that I could find.
