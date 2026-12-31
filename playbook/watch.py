@@ -1,7 +1,9 @@
-"""Paper-trading watcher for BTC and ETH: same signal code as the study, public market data, no account, no orders.
+"""Paper-trading watcher for BTC and ETH: same signal code as the study, public market data, no account, no orders
+unless --bot is given, and then only on Hyperliquid's test network (bot.py).
 
 python playbook/watch.py          one check
 python playbook/watch.py --loop   check every 5 minutes, with macOS notifications; opens playbook/panel.html
+python playbook/watch.py --loop --bot
 """
 # ruff: noqa: E501
 import csv
@@ -177,7 +179,7 @@ def save(path, state):
     tmp.replace(path)
 
 
-def check(quiet=False):
+def check(quiet=False, bot=None):
     LIVE.mkdir(exist_ok=True)
     now = pd.Timestamp.now("UTC").tz_localize(None)
     f = LIVE / "state.json"
@@ -227,6 +229,13 @@ def check(quiet=False):
             h.write(f"{now:%Y-%m-%d %H:%M},{equity(trades):.2f}\n")
     save(f, state)
     publish(trades, infos, state, now)
+    if bot:
+        try:
+            bot.step(trades, now)
+        except Exception as err:                      # its stops rest on the exchange, so the next check can wait
+            print("bot:", repr(err), flush=True)
+            if not quiet:
+                notify("Bot: la revisión ha fallado", f"Lo reintenta en 5 minutos. {err!r}"[:200])
     try:                                              # slow and optional, so it goes after the signals are out
         hotspots.liquidations(LIVE, state.setdefault("okx", {}))
         if state.get("hour") != f"{now:%Y-%m-%d %H}":
@@ -246,6 +255,24 @@ def equity(trades):
     return ACCOUNT + sum(dollars)
 
 
+def history():
+    """The simulated months before the live test, frozen in the repository by history.py."""
+    d = pd.read_csv(ROOT / "playbook/results/history_daily.csv", parse_dates=["day"])
+    t = pd.read_csv(ROOT / "playbook/results/history_trades.csv", parse_dates=["entry_time"])
+    return dict(days=[[ms(a), *r] for a, r in zip(d.day, d[["rules", "btc", "eth"]].to_numpy().tolist(), strict=True)],
+                trades=[[ms(a), *r] for a, r in zip(t.entry_time, t[["R", "setup", "risk_pct"]].to_numpy().tolist(),
+                                                    strict=True)])
+
+
+def testnet():
+    f = LIVE / "bot_state.json"
+    if not f.exists():
+        return None
+    s, halt = json.loads(f.read_text()), LIVE / "STOP"
+    return dict(base=s["base"], equity=s.get("equity"), at=s.get("at"), halt=halt.read_text() if halt.exists() else None,
+                legs=list(s["legs"].values())[-15:][::-1])
+
+
 def publish(trades, infos, state, now):
     """Everything playbook/panel.html needs, as a script so that it opens without a server."""
     keep = [x for x in trades if x["paper"] or x["exit"] is None]
@@ -263,7 +290,7 @@ def publish(trades, infos, state, now):
     data = dict(at=min(a["at"] for a in infos), start=ms(pd.Timestamp(state["start"])), account=ACCOUNT, wild=WILD,
                 coins=infos, trades=rows, hot=state.get("hot", {}), liq=liq,
                 equity=[[ms(t), v] for t, v in zip(eq.t, eq.value, strict=True)],
-                reference=ref.to_numpy().tolist())
+                reference=ref.to_numpy().tolist(), history=history(), bot=testnet())
     tmp = LIVE / "data.tmp"
     tmp.write_text("window.DATA=" + json.dumps(data, default=float, allow_nan=False) + ";")
     tmp.replace(LIVE / "data.js")
@@ -277,13 +304,19 @@ if __name__ == "__main__":
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError:
-            print("El vigilante ya estaba en marcha en otra ventana. Abro el panel.")
+            print("El vigilante ya estaba en marcha en otra ventana. Abro el panel. Para cambiar de modo, cierra antes esa ventana.")
             subprocess.run(["open", str(ROOT / "playbook/panel.html")], check=False)
             sys.exit()
+    robot = None
+    if "--bot" in sys.argv:
+        import bot
+        robot = bot.connect()
+        with robot.state():
+            print("Bot conectado a la red de PRUEBAS de Hyperliquid, con dinero ficticio.", flush=True)
     opened = False
     while True:
         try:
-            t, info, new = check()
+            t, info, new = check(bot=robot)
             print(f"{pd.Timestamp.now():%d/%m %H:%M} " + " | ".join(f"{a['coin']} {num(a['price'])}" for a in info), flush=True)
             for r in new:
                 print("  ", r[1], r[2], flush=True)

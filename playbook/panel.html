@@ -1,11 +1,15 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Vigilante BTC y ETH</title><style>
+<title>BTC y ETH en vivo</title><style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--card:light-dark(#ffffff,#141821);--zone:light-dark(#eef2ff,#1a2032);
 --ink:light-dark(#141824,#eceef4);--soft:light-dark(#596073,#9ba3b7);--line:light-dark(#dde1ea,#2a3143);--long:light-dark(#257de0,#338ced);
---short:light-dark(#f47230,#e76624);--head:light-dark(#1240e0,#16225a)}
+--short:light-dark(#f47230,#e76624)}
 *{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
-header{background:var(--head);color:#fff}.in{max-width:1240px;margin:auto;padding:16px max(16px,2vw)}header .in{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center}
-h1{font-size:22px;line-height:1.2;margin:0}h2{font-size:18px;line-height:1.3;margin:0 0 4px}p{margin:0}.soft{color:var(--soft);font-size:14px}header p{font-size:14px;color:#dfe5ff;margin-left:auto}
+header{padding-top:12px}.in{max-width:1240px;margin:auto;padding:16px max(16px,2vw)}header .in{padding-bottom:0}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.px{display:flex;flex-wrap:wrap;gap:8px 40px}.px button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:0 0 8px;text-align:left;opacity:.6}
+.px button[aria-pressed=true]{background:none;color:var(--ink);border-color:var(--ink);opacity:1}.px button:hover{opacity:1}
+.px b{display:block;font-size:40px;line-height:1.1;font-weight:600;letter-spacing:-.02em}.px span{font-size:15px;color:var(--soft)}
+#live{display:flex;align-items:center;gap:8px;margin-top:12px}#live i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--soft)}#live.on i{background:var(--long)}h2{font-size:18px;line-height:1.3;margin:0 0 4px}p{margin:0}.soft{color:var(--soft);font-size:14px}
 #old{background:#dc3c3d;color:#fff;font-weight:600}.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px 32px;padding-block:20px}
 .figs b{display:block;font-size:28px;line-height:1.2;font-weight:600}.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);cursor:pointer}
@@ -16,9 +20,9 @@ svg{display:block;width:100%;touch-action:pan-y}svg text{font:13px Inter,-apple-
 .plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:12px}.plan div{background:var(--zone);border-radius:8px;padding:16px}.plan h3{font-size:16px;margin:0 0 4px}.plan p{margin-top:6px}
 .wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{color:var(--soft);font-weight:500}
 .tag{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}#tip{position:fixed;pointer-events:none;display:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px;box-shadow:0 4px 16px #0003;z-index:9;white-space:pre-line}
-@media(max-width:600px){.gap{margin-left:0}header p{margin-left:0}}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--soft)}footer{padding-block:20px 40px}
+@media(max-width:600px){.gap{margin-left:0}.px{gap:8px 24px}.px b{font-size:30px}}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--soft)}footer{padding-block:20px 40px}
 </style></head><body>
-<header><div class="in"><h1>Vigilante BTC y ETH</h1><p id="when">Cargando datos…</p></div></header>
+<header><div class="in"><h1>BTC y ETH: precios y señales</h1><div class="px" id="px"></div><p class="soft" id="live"><i></i><span id="when">Cargando datos…</span></p></div></header>
 <div id="old" hidden><div class="in">Los precios tienen más de 30 minutos. El vigilante está parado: abre vigilante.command.</div></div>
 <main class="in">
 <div class="figs"><p><span class="soft">Cuenta ficticia</span><b id="acc">–</b><span class="soft" id="accd"></span></p>
@@ -29,11 +33,15 @@ svg{display:block;width:100%;touch-action:pan-y}svg text{font:13px Inter,-apple-
 <section><h2 id="ct"></h2><p class="soft" id="cs"></p><div class="key" id="ck"></div><svg id="chart" height="460" role="img" aria-label="Velas de 4 horas con niveles"></svg></section>
 <section><h2>Qué espera cada estrategia</h2><div class="plan" id="plan"></div></section>
 <section><h2>Operaciones</h2><p class="soft">R es lo que se arriesga hasta el stop inicial. Las que ya estaban abiertas al empezar no cuentan en la cuenta.</p><div class="wrap" id="tr"></div></section>
+<section><h2>Cómo habría ido antes de empezar</h2><p class="soft"><b>Es una simulación:</b> las mismas reglas sobre precios pasados, con comisiones y 10.000 $ ficticios. En directo solo desde el 30 de diciembre de 2026. Las reglas se eligieron conociendo ya parte de estos datos, así que lo normal es que en directo vaya peor.</p>
+<div class="bar" id="hb" style="margin-top:12px"></div><div class="figs" id="hf"></div><svg id="hist" height="320" role="img" aria-label="Simulación de las reglas frente a comprar BTC o ETH"></svg>
+<div class="two" style="margin-top:24px"><div><h2>Mes a mes</h2><p class="soft" id="hm"></p><div class="wrap" id="hmt"></div></div><div><h2>Simulación frente a directo</h2><p class="soft">Si las reglas valen, las dos columnas deberían parecerse con el tiempo.</p><div class="wrap" id="hc"></div><h2 style="margin-top:24px">De dónde sale el resultado simulado</h2><div class="wrap" id="hw"></div></div></div></section>
+<section id="bs" hidden><h2>Bot en la red de pruebas de Hyperliquid</h2><p class="soft" id="bt"></p><div class="wrap" id="bl"></div></section>
 <section class="two"><div><h2>Volatilidad del último año</h2><p class="soft">Por encima del 67 %, rupturas y directriz se pausan.</p><svg id="vol" height="220" role="img" aria-label="Volatilidad"></svg></div>
 <div><h2>Cuenta ficticia desde el inicio</h2><p class="soft">Solo señales vistas a tiempo.</p><svg id="eq" height="220" role="img" aria-label="Cuenta ficticia"></svg></div></section>
 <section class="two"><div><h2>Las mismas reglas en el pasado</h2><p class="soft">100 al empezar 2021. Sin el PO3. Las reglas se eligieron con estos datos, así que la cifra es optimista.</p><svg id="ref" height="220" role="img" aria-label="Simulación histórica"></svg></div>
 <div><h2>Puntos calientes</h2><p class="soft" id="hs"></p><details><summary>Ver los niveles en una tabla</summary><div class="wrap" id="ht"></div></details></div></section>
-<footer class="soft">Dinero ficticio y datos públicos de Binance, Hyperliquid, OKX y Deribit. No envía órdenes. No es una recomendación de inversión.</footer>
+<footer class="soft">Dinero ficticio y datos públicos de Binance, Hyperliquid, OKX y Deribit. Solo envía órdenes si activas el bot, y siempre a la red de pruebas. No es una recomendación de inversión.</footer>
 </main><div id="tip"></div>
 <script>{
 const $=i=>document.getElementById(i),css=getComputedStyle(document.documentElement),H=36e5;
@@ -41,7 +49,7 @@ const nf=(d=0)=>new Intl.NumberFormat('es-ES',{minimumFractionDigits:d,maximumFr
 const n=x=>nf(Math.abs(x)<100?2:0).format(x),pc=(x,d=0)=>nf(d).format(x*100)+' %',sg=(x,d=2)=>(x>0?'+':x<0?'−':'')+nf(d).format(Math.abs(x)),M=x=>nf(x<1e7?1:0).format(x/1e6)+' M$';
 const dt=(t,o={day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})=>new Intl.DateTimeFormat('es-ES',{timeZone:'Europe/Madrid',...o}).format(t);
 const NAME={break20:'Ruptura de 20 días',po3:'PO3 en 4 h',line_trail:'Rotura de directriz'};
-let coin=localStorage.coin||'BTC',days=+localStorage.days||30,hot=localStorage.hot!=='0',D;
+let coin=localStorage.coin||'BTC',days=+localStorage.days||30,ten=localStorage.ten!=='0',hot=localStorage.hot!=='0',D,hover=false,seen=0,drawn=0;const LIVE={};
 const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
 const tip=(e,s)=>{const t=$('tip');if(!s){t.style.display='none';return}t.textContent=s;t.style.display='block';t.style.left=Math.max(8,Math.min(e.clientX+14,innerWidth-t.offsetWidth-8))+'px';t.style.top=Math.max(8,Math.min(e.clientY+14,innerHeight-t.offsetHeight-8))+'px'};
 const ticks=(a,b,k)=>{const r=(b-a)/k,p=10**Math.floor(Math.log10(r)),s=[1,2,2.5,5,10].find(m=>m*p>=r)*p,o=[];for(let v=Math.ceil(a/s)*s;v<=b;v+=s)o.push(v);return o};
@@ -60,9 +68,9 @@ cs.forEach((q,i)=>{const u=q[4]>=q[1],f=`var(--${u?'long':'short'})`,a=y(Math.ma
 if(show){const inr=hp.filter(q=>q[0]>lo&&q[0]<hi),mx=Math.max(1,...inr.map(q=>q[2]));inr.forEach(q=>{const w=Math.max(2,q[2]/mx*(HW-12)),h=Math.max(4,Math.abs(y(q[0])-y(q[0]+c.price*.005))-2);g+=`<rect data-h="${hp.indexOf(q)}" x="${PW+6}" y="${y(q[0])-h/2}" width="${w}" height="${h}" rx="2" fill="var(--${q[1]})"/>`})}
 let last=-99;lev.filter(l=>l[0]>lo&&l[0]<hi).sort((a,b)=>b[0]-a[0]).forEach(l=>{const yy=y(l[0]),ty=Math.max(yy-5,last+15);last=ty;const col=l[2]?`var(${l[2]})`:'var(--ink)';g+=`<line x1="0" x2="${PW}" y1="${yy}" y2="${yy}" stroke="${col}" stroke-dasharray="5 4"/><text x="4" y="${ty}" style="fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px">${l[1]} ${n(l[0])}</text>`});
 g+=`<rect x="${W-RW+2}" y="${y(c.price)-11}" width="${RW-2}" height="22" rx="4" fill="var(--ink)"/><text x="${W-RW+6}" y="${y(c.price)+5}" style="fill:var(--bg);font-weight:600">${n(c.price)}</text><line id="cx" y1="8" y2="${Hh-28}" stroke="var(--soft)" visibility="hidden"/>`;s.innerHTML=g;
-s.onpointermove=e=>{const i=e.target.dataset?.h;if(i!=null){const q=hp[i];$('cx').setAttribute('visibility','hidden');return tip(e,`${M(q[2])}\n${q[1]==='long'?'Longs':'Shorts'} que se liquidan cerca de ${n(q[0])}`)}const b=s.getBoundingClientRect(),j=Math.floor((e.clientX-b.left)/PW*k);if(j<0||j>=k){$('cx').setAttribute('visibility','hidden');return tip()}$('cx').setAttribute('x1',x(j));$('cx').setAttribute('x2',x(j));$('cx').setAttribute('visibility','visible');const q=cs[j];tip(e,`${dt(q[0])}\nApertura ${n(q[1])} · Cierre ${n(q[4])}\nMáximo ${n(q[2])} · Mínimo ${n(q[3])}`)};
-s.onpointerleave=()=>{tip();$('cx')?.setAttribute('visibility','hidden')};
-$('ct').textContent=`${coin==='BTC'?'Bitcoin':'Ethereum'}: ${n(c.price)} $ (${sg(c.change*100,1)} % en 24 h)`;
+s.onpointermove=e=>{hover=true;const i=e.target.dataset?.h;if(i!=null){const q=hp[i];$('cx').setAttribute('visibility','hidden');return tip(e,`${M(q[2])}\n${q[1]==='long'?'Longs':'Shorts'} que se liquidan cerca de ${n(q[0])}`)}const b=s.getBoundingClientRect(),j=Math.floor((e.clientX-b.left)/PW*k);if(j<0||j>=k){$('cx').setAttribute('visibility','hidden');return tip()}$('cx').setAttribute('x1',x(j));$('cx').setAttribute('x2',x(j));$('cx').setAttribute('visibility','visible');const q=cs[j];tip(e,`${dt(q[0])}\nApertura ${n(q[1])} · Cierre ${n(q[4])}\nMáximo ${n(q[2])} · Mínimo ${n(q[3])}`)};
+s.onpointerleave=()=>{hover=false;tip();$('cx')?.setAttribute('visibility','hidden')};
+$('ct').textContent=`${coin==='BTC'?'Bitcoin':'Ethereum'} en velas de 4 horas`;
 $('cs').textContent=`Tendencia de 200 días ${c.slow>0?'alcista':'bajista'} y de 33 días ${c.fast>0?'alcista':'bajista'}. Funding ${nf(3).format(c.funding*100)} %.`;
 $('ck').innerHTML='<span><i style="color:var(--ink)"></i>Media de 200 días'+(sma.some(v=>v>lo&&v<hi)?'':` (${n(c.sma.at(-1))}, fuera del gráfico)`)+'</span><span><i style="color:var(--soft)"></i>Media de 33 días</span><span><i class="b" style="background:var(--long)"></i>Sube / longs</span><span><i class="b" style="background:var(--short)"></i>Baja / shorts</span>'+(show?'<span>Barras de la derecha: dinero que se liquidaría en cada precio</span>':'')}
 function line(id,p,o){const s=$(id),W=s.clientWidth,h=220,R=o.r||56;if(p.length<2){s.innerHTML=`<text x="0" y="24">${o.none}</text>`;return}let a=Math.min(...p.map(q=>q[1])),b=Math.max(...p.map(q=>q[1]));if(o.dom)[a,b]=o.dom;if(b-a<1e-9||(o.min&&b-a<o.min)){const m=(a+b)/2,z=(o.min||1)/2;a=m-z;b=m+z}
@@ -70,25 +78,57 @@ const x=i=>i/(p.length-1)*(W-R),y=v=>10+(b-v)/(b-a)*(h-40);let g='';if(o.band)g+
 ticks(a,b,4).forEach(v=>g+=`<line x1="0" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${W-R+6}" y="${y(v)+4}">${o.f(v)}</text>`);
 g+=`<path d="${p.map((q,i)=>(i?'L':'M')+x(i)+' '+y(q[1])).join('')}" fill="none" stroke="var(--long)" stroke-width="2"/><circle cx="${x(p.length-1)}" cy="${y(p.at(-1)[1])}" r="4" fill="var(--long)" stroke="var(--bg)" stroke-width="2"/><text x="0" y="${h-6}">${o.x(p[0][0])}</text><text x="${W-R}" y="${h-6}" text-anchor="end">${o.x(p.at(-1)[0])}</text><line class="c" y1="10" y2="${h-30}" stroke="var(--soft)" visibility="hidden"/>`;s.innerHTML=g;const c=s.querySelector('.c');
 s.onpointermove=e=>{const i=Math.max(0,Math.min(p.length-1,Math.round((e.clientX-s.getBoundingClientRect().left)/(W-R)*(p.length-1))));c.setAttribute('x1',x(i));c.setAttribute('x2',x(i));c.setAttribute('visibility','visible');tip(e,`${o.t?o.t(p[i][1]):o.f(p[i][1])}\n${o.x(p[i][0])}`)};s.onpointerleave=()=>{tip();c.setAttribute('visibility','hidden')}}
+// Simulated months before the live test. Never joined to the live account.
+function past(real){const h=D.history,A=D.account,i0=ten?h.days.findIndex(q=>q[0]>=Date.UTC(2026,2,1)):0,z=i0?h.days[i0-1]:[0,A,A,A],t0=h.days[i0][0],p=h.days.slice(i0).map(q=>[q[0],A+q[1]-z[1],A*q[2]/z[2],A*q[3]/z[3]]),T=h.trades.filter(q=>q[0]>=t0);
+const S=[['Las reglas (simulado)','var(--long)',3],['Comprar BTC','var(--short)',2],['Comprar ETH','var(--soft)',2]],end=p.at(-1),mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+$('hb').replaceChildren(...[['10 meses',true],['Desde enero de 2025',false]].map(([t,v])=>{const q=el('button',t);q.setAttribute('aria-pressed',ten===v);q.onclick=()=>{ten=v;localStorage.ten=v?1:0;past(real)};return q}));
+$('hf').replaceChildren(...S.map(([t,c],j)=>{let m=A,w=0;p.forEach(q=>{m=Math.max(m,q[j+1]);w=Math.min(w,q[j+1]/m-1)});const b=el('p'),k=el('span',null,'soft'),i=el('i',null,'tag');i.style.background=c;k.append(i,t);b.append(k,el('b',sg((end[j+1]/A-1)*100,1)+' %'),el('span',`Peor caída: ${sg(w*100,1)} %`,'soft'));return b}));
+const s=$('hist'),W=s.clientWidth,Hh=320,R=64,all=p.flatMap(q=>q.slice(1)),a=Math.min(...all),b=Math.max(...all),x=i=>i/(p.length-1)*(W-R),y=v=>10+(b-v)/(b-a)*(Hh-42);let g='';
+ticks(a,b,5).forEach(v=>g+=`<line x1="0" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${W-R+8}" y="${y(v)+4}">${n(v)}</text>`);
+const D1=q=>new Date(q[0]).getUTCDate()===1,mo=p.map((q,i)=>[q,i]).filter(q=>D1(q[0])),st=Math.ceil(mo.length/(W<640?4:10));mo.forEach(([q,i],k)=>{if(k%st===0&&x(i)<W-R-40)g+=`<text x="${x(i)}" y="${Hh-6}">${dt(q[0],ten?{month:'short'}:{month:'short',year:'2-digit'})}</text>`});
+g+=`<line x1="0" x2="${W-R}" y1="${y(A)}" y2="${y(A)}" stroke="var(--soft)" stroke-dasharray="4 4"/>`;
+[2,1,0].forEach(j=>g+=`<path d="${p.map((q,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(q[j+1]).toFixed(1)).join('')}" fill="none" stroke="${S[j][1]}" stroke-width="${S[j][2]}" stroke-linejoin="round"/>`);
+s.innerHTML=g+`<line class="c" y1="10" y2="${Hh-32}" stroke="var(--soft)" visibility="hidden"/>`;const c=s.querySelector('.c');
+s.onpointermove=e=>{const i=Math.max(0,Math.min(p.length-1,Math.round((e.clientX-s.getBoundingClientRect().left)/(W-R)*(p.length-1))));c.setAttribute('x1',x(i));c.setAttribute('x2',x(i));c.setAttribute('visibility','visible');tip(e,dt(p[i][0],{day:'numeric',month:'long',year:'numeric'})+'\n'+S.map((q,j)=>`${q[0]}: ${n(p[i][j+1])} $`).join('\n'))};s.onpointerleave=()=>{tip();c.setAttribute('visibility','hidden')};
+const key=t=>new Date(t).toISOString().slice(0,7),last={};p.forEach(q=>last[key(q[0])]=q);let o=[0,A,A,A];const up=[];const rows=Object.entries(last).map(([k,q])=>{const r=[(q[1]-o[1])/A,q[2]/o[2]-1,q[3]/o[3]-1];o=q;up.push(r[0]);return[dt(q[0],{month:'long',year:'numeric'}),...r.map(v=>sg(Math.round(v*1e3)/10||0,1)+' %'),T.filter(t=>key(t[0])===k).length]});
+$('hm').textContent=`Las reglas ganaron en ${up.filter(v=>v>0).length} de ${up.length} meses. El mejor, ${sg(Math.max(...up)*100,1)} %; el peor, ${sg(Math.min(...up)*100,1)} %.`;$('hmt').replaceChildren(table(['Mes','Reglas','BTC','ETH','Entradas'],rows));
+const L=real.filter(t=>t.exit!==null).map(t=>t.R),res=(q,f)=>q.length?f(q):'–',R1=T.map(q=>q[1]),win=q=>pc(q.filter(v=>v>0).length/q.length),avg=q=>sg(mean(q))+' R';
+$('hc').replaceChildren(table(['','Simulación','En directo'],[['Operaciones cerradas',R1.length,L.length],['Ganadoras',win(R1),res(L,win)],['Media por operación',avg(R1),res(L,avg)],['Resultado',sg((end[1]/A-1)*100,1)+' %',sg(real.reduce((s,t)=>s+t.R*t.risk,0),1)+' %']]));
+$('hw').replaceChildren(table(['Estrategia','Operaciones','Resultado'],Object.keys(NAME).map(k=>{const q=T.filter(t=>t[2]===k);return[NAME[k],q.length,sg(q.reduce((s,t)=>s+t[1]*t[3],0),1)+' %']})))}
+function robot(){const b=D.bot;$('bs').hidden=!b;if(!b)return;$('bt').textContent=(b.halt?`PARADO: ${b.halt}. `:'En marcha, con dinero ficticio. ')+(b.equity!=null?`Cuenta: ${nf().format(b.equity)} $, ${sg(b.equity-b.base,0)} $ desde el inicio. Revisado a las ${dt(Date.parse(b.at.replace(' ','T')+'Z'))}.`:'');
+const E={open:'Abierta',closed:'Cerrada',skipped:'No entró',sending:'Enviando'};$('bl').replaceChildren(table(['Señal','Moneda','Lado','Estrategia','Precio de la señal','Precio del bot','Stop','Resultado','Estado'],b.legs.map(q=>[dt(Date.parse(q.t.replace(' ','T')+'Z')),q.coin,side(q.D),NAME[q.setup],n(q.signal),q.first?n(q.entry):'–',n(q.stop),q.first?sg(q.pnl)+' $':'–',E[q.status]]),'Conectado. Todavía no ha saltado ninguna señal.'))}
 function plan(){const c=D.coins.find(x=>x.coin===coin),w=c.rank>D.wild,box=$('plan');box.replaceChildren();const d=v=>`a un ${nf(1).format(Math.abs(v/c.price-1)*100)} %`,add=(t,st,...l)=>{const b=el('div');b.append(el('h3',t),el('b',st),...l.map(q=>el('p',q)));box.append(b)};
 add(NAME.break20,w?'En pausa por volatilidad':'Activa',`Long si una vela de 4 h cierra sobre ${n(c.hi)} (${d(c.hi)}).`,`Short si cierra bajo ${n(c.lo)} (${d(c.lo)}).`,w?'Si salta, se apunta pero no se opera.':`Riesgo: ${c.slow>0?'1 % en longs y 0,5 % en shorts':'0,5 % en longs y 1 % en shorts'}.`);
 const p=c.po3,W=p.HI-p.LO;if(!p.phase)add(NAME.po3,'Sin rango claro','Necesita unos 8 días de rango con los dos bordes tocados varias veces.');
 else if(p.phase==='range')add(NAME.po3,'Rango formado',`Entre ${n(p.LO)} y ${n(p.HI)}.`,`Espera una salida falsa: bajo ${n(p.LO-.2*W)} para un long, o sobre ${n(p.HI+.2*W)} para un short.`,'Riesgo: 0,5 %.');
 else add(NAME.po3,'Manipulación en curso',`El precio ha salido por ${p.D>0?'abajo':'arriba'} del rango ${n(p.LO)} – ${n(p.HI)}.`,`${p.D>0?'Long':'Short'} si una vela de 4 h cierra otra vez dentro. Riesgo: 0,5 %.`);
 add(NAME.line_trail,w?'En pausa por volatilidad':'Activa',c.line?`${c.fast>0?'Long si cierra sobre':'Short si cierra bajo'} ${n(c.line)} (${d(c.line)}).`:`No hay una directriz ${c.fast>0?'bajista que romper al alza':'alcista que romper a la baja'}.`,'Solo a favor de la tendencia de 33 días.',w?'Si salta, se apunta pero no se opera.':'Riesgo: 0,25 %.')}
+// Live price: Binance's public futures stream. Signals still come only from the watcher's closed candles.
+function apply(c){const q=LIVE[c.coin];if(!q||q.t<D.at)return;c.price=q.c;c.change=q.c/q.o-1;const k=c.candles.at(-1);if(q.t-k[0]<4*H){k[4]=q.c;k[2]=Math.max(k[2],q.c);k[3]=Math.min(k[3],q.c)}}
+function prices(){const box=$('px');if(!box.children.length)D.coins.forEach(c=>{const q=el('button');q.append(el('span',c.coin==='BTC'?'Bitcoin':'Ethereum'),el('b'),el('span'));q.onclick=()=>{localStorage.coin=coin=c.coin;render()};box.append(q)});
+D.coins.forEach((c,i)=>{const q=box.children[i],v=c.price;q.setAttribute('aria-pressed',c.coin===coin);q.children[1].textContent=nf(v<1e4?2:0).format(v)+' $';q.children[2].textContent=`${sg(c.change*100,1)} % en 24 h`});
+const on=Date.now()-seen<15e3;$('live').className=on?'soft on':'soft';$('when').textContent=`${on?'Precio en vivo':`Sin conexión en vivo: precio de las ${dt(D.at,{hour:'2-digit',minute:'2-digit'})}`} · Señales revisadas a las ${dt(D.at,{hour:'2-digit',minute:'2-digit'})}`;
+const c=D.coins.find(x=>x.coin===coin);document.title=`${c.coin} ${nf().format(c.price)} $`}
+function tick(q){seen=Date.now();LIVE[q.s.slice(0,3)]={c:+q.c,o:+q.o,t:q.t};if(!D)return;D.coins.forEach(apply);prices();if(!hover&&seen-drawn>5e3){drawn=seen;chart();plan()}}
+function connect(){const w=new WebSocket('wss://fstream.binance.com/market/stream?streams=btcusdt@miniTicker/ethusdt@miniTicker');let last=Date.now(),done=0;
+const again=()=>{if(done++)return;clearInterval(dog);w.onmessage=null;w.close();setTimeout(connect,1e3)},dog=setInterval(()=>Date.now()-last>8e3&&again(),2e3);
+w.onmessage=e=>{last=Date.now();const q=JSON.parse(e.data).data;if(q&&q.c)tick({...q,t:q.E})};w.onclose=again}
+// Plain requests cover the gap while the stream connects or if it is blocked.
+function poll(){if(Date.now()-seen<6e3)return;['BTCUSDT','ETHUSDT'].forEach(k=>fetch('https://fapi.binance.com/fapi/v1/ticker/24hr?symbol='+k).then(r=>r.json()).then(q=>q.lastPrice&&tick({s:k,c:q.lastPrice,o:q.openPrice,t:q.closeTime})).catch(()=>{}))}
 function render(){D=window.DATA;if(!D)return;const b=D.coins[0],real=D.trades.filter(t=>t.paper&&t.risk&&!t.late),op=real.filter(t=>t.exit===null),v=D.account+real.reduce((s,t)=>s+t.R*t.risk/100*D.account,0);
-$('when').textContent=`Precios hasta ${dt(D.at)} · Prueba iniciada el ${dt(D.start)}`;$('old').hidden=Date.now()-D.at<18e5;
+D.coins.forEach(apply);prices();$('old').hidden=Date.now()-D.at<18e5;
 $('acc').textContent=nf().format(v)+' $';$('accd').textContent=`${sg(v-D.account,0)} $ desde el inicio`;$('nopen').textContent=op.length;$('risk').textContent=`${nf(2).format(op.reduce((s,t)=>s+t.risk,0))} % de riesgo inicial`;$('ndone').textContent=real.length-op.length;
 $('volb').textContent=pc(b.rank);$('volt').textContent=(b.rank>D.wild?'Alta':b.rank<1/3?'Baja':'Media')+' frente al último año'+(b.dvol?` · DVOL ${nf().format(b.dvol)}`:'');
 const bar=$('bar');bar.replaceChildren();const bt=(t,on,f,c)=>{const q=el('button',t,c);q.setAttribute('aria-pressed',on);q.onclick=()=>{f();render()};bar.append(q)};
-D.coins.forEach(c=>bt(c.coin,c.coin===coin,()=>localStorage.coin=coin=c.coin));[14,30,90].forEach((k,i)=>bt(k+' días',k===days,()=>localStorage.days=days=k,i?'':'gap'));bt('Puntos calientes',hot,()=>{hot=!hot;localStorage.hot=hot?1:0},'gap');
+[14,30,90].forEach((k,i)=>bt(k+' días',k===days,()=>localStorage.days=days=k,''));bt('Puntos calientes',hot,()=>{hot=!hot;localStorage.hot=hot?1:0},'gap');
 chart();plan();const c=D.coins.find(x=>x.coin===coin);
 $('tr').replaceChildren(table(['Entrada','Moneda','Lado','Estrategia','Precio','Stop','Objetivos','Riesgo','Resultado','Estado'],D.trades.map(t=>[dt(t.t),t.coin,side(t.D),NAME[t.setup],n(t.entry),n(t.stop),t.tps.length?t.tps.map(n).join(' / ')+(t.half?' (TP1 hecho)':''):'Stop dinámico',t.risk?nf(2).format(t.risk)+' %':'No operar',sg(t.R)+' R',(t.exit===null?'Abierta':'Cerrada '+dt(t.exit))+(!t.paper?', anterior a la prueba':t.late?', vista tarde':'')]),'Todavía no hay ninguna. Aparecerán aquí en cuanto salte una señal.'));
+past(real);robot();
 line('vol',c.vol.filter(q=>q[1]!==null),{dom:[0,1],band:D.wild,f:q=>pc(q),x:t=>dt(t,{day:'numeric',month:'short',year:'2-digit'}),none:'Sin datos'});
 line('eq',D.equity,{min:200,r:70,f:q=>nf().format(q),t:q=>nf().format(q)+' $',x:t=>dt(t),none:'Se dibujará cuando pasen las primeras horas.'});
 line('ref',D.reference,{f:q=>nf().format(q),x:t=>dt(Date.parse(t+'-15'),{month:'short',year:'numeric'}),none:'Sin datos'});
 const z=D.hot[coin],l=D.liq[coin];$('hs').textContent=(z?`Posiciones reales de ${z.accounts} cuentas grandes de Hyperliquid, cerca del ${pc(z.share)} de lo abierto allí. Leído el ${dt(z.at)}. `:'Aún sin leer. ')+`Liquidado en OKX desde que se graba, máximo 24 h: ${M(l.long)} en longs y ${M(l.short)} en shorts. Es información: no cambia ninguna señal.`;
 $('ht').replaceChildren(table(['Precio','Se liquidan','Dinero'],(z?z.levels:[]).slice().sort((a,b)=>b[0]-a[0]).map(q=>[n(q[0]),side(q[1]==='long'?1:-1),M(q[2])]),'Sin datos todavía.'))}
 function load(){const s=el('script');s.src='live/data.js?'+Date.now();s.onload=()=>{s.remove();render()};s.onerror=()=>{$('when').textContent='Sin datos todavía. Abre vigilante.command.'};document.body.append(s)}
-load();setInterval(load,6e4);let w=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w){w=innerWidth;render()}});
+load();poll();connect();setInterval(poll,5e3);setInterval(load,6e4);setInterval(()=>D&&prices(),5e3);let w=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w){w=innerWidth;render()}});
 }</script></body></html>

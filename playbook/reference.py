@@ -1,5 +1,6 @@
-"""Monthly growth of 100 with the watcher's rules on past data, for the panel. Leaves out PO3, whose 2025-2026 result is
-still unopened. The rules were chosen on this same history, so it flatters them."""
+"""Monthly growth of 100 with the watcher's rules on past data, for the panel. Leaves out PO3, whose 2025-2026 result
+was still unopened when this was made (history.py opened it on 31 December 2026). The
+rules were chosen on this same history, so it flatters them."""
 import numpy as np
 import pandas as pd
 from study import COINS, ROOT

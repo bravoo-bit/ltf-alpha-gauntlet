@@ -79,8 +79,15 @@ I kept 2017–2020 and 2025–2026 apart as separate exams.
 
 ![Paper-trading panel](docs/panel.png)
 
-The live test runs these rules on public prices with a fictitious account and places no orders. It started on
-30 December 2026, so there is no track record yet.
+The live test runs these rules on public prices with a fictitious account. It started on 30 December 2026, so there is no
+track record yet. To have something to compare it with, I simulated the ten months before:
+
+![Simulated history, March to December 2026](docs/history.png)
+
+**This is a simulation, not a track record.** The rules made +19.3% with a worst fall of 5.5%, while BTC lost 27.1%. I had
+already seen part of those months when I chose the rules, so I expect less from the live test. A
+[bot](playbook/README.md#bot-on-hyperliquids-test-network) can also send the signals to Hyperliquid's test network, with
+fictitious money.
 
 ## Run it
 
